@@ -3,30 +3,30 @@ prompts.py
 ----------
 Contenus textuels multilingues du bot d'orientation professionnelle.
 
-Tout ce qui est « langage naturel » destiné a l'utilisateur (questions,
-messages d'accueil, prompts envoyes a OpenAI) est centralise ici pour
-garder app.py concentre sur la logique applicative.
+Tout ce qui est « langage naturel » destiné à l'utilisateur (questions,
+messages d'accueil, prompts envoyés à OpenAI) est centralisé ici pour
+garder app.py concentré sur la logique applicative.
 
-Langues prises en charge : francais (fr), anglais (en), arabe (ar).
+Langues prises en charge : français (fr), anglais (en), arabe (ar).
 """
 
-# Langues supportees par le bot.
+# Langues supportées par le bot.
 SUPPORTED_LANGUAGES = ("fr", "en", "ar")
 
-# Nom lisible de chaque langue (utilise dans le prompt systeme OpenAI).
+# Nom lisible de chaque langue (utilisé dans le prompt système OpenAI).
 LANGUAGE_NAMES = {
-    "fr": "francais",
+    "fr": "français",
     "en": "English",
     "ar": "Arabic (العربية)",
 }
 
-# Message d'accueil affiche au demarrage d'une session.
+# Message d'accueil affiché au démarrage d'une session.
 GREETINGS = {
     "fr": (
         "Bonjour. Je suis votre assistant d'orientation professionnelle.\n"
         "Je vais vous poser 5 questions pour vous proposer des pistes de "
-        "metier ou de reconversion adaptees a votre profil.\n"
-        "Vous pouvez taper « recommencer » a tout moment pour repartir de zero."
+        "métier ou de reconversion adaptées à votre profil.\n"
+        "Vous pouvez taper « recommencer » à tout moment pour repartir de zéro."
     ),
     "en": (
         "Hello. I am your career guidance assistant.\n"
@@ -44,12 +44,12 @@ GREETINGS = {
 # Les 5 questions, dans l'ordre, pour chaque langue.
 QUESTIONS = {
     "fr": [
-        "Question 1/5 : Quel est votre niveau d'etudes et votre domaine de formation ?",
-        "Question 2/5 : Quelles sont vos principales experiences professionnelles ?",
-        "Question 3/5 : Qu'aimez-vous faire ? (vos competences et centres d'interet)",
-        "Question 4/5 : Quelles sont vos contraintes ? (mobilite, salaire minimum, "
+        "Question 1/5 : Quel est votre niveau d'études et votre domaine de formation ?",
+        "Question 2/5 : Quelles sont vos principales expériences professionnelles ?",
+        "Question 3/5 : Qu'aimez-vous faire ? (vos compétences et centres d'intérêt)",
+        "Question 4/5 : Quelles sont vos contraintes ? (mobilité, salaire minimum, "
         "temps partiel, etc.)",
-        "Question 5/5 : Qu'est-ce que vous voulez absolument eviter ?",
+        "Question 5/5 : Qu'est-ce que vous voulez absolument éviter ?",
     ],
     "en": [
         "Question 1/5: What is your education level and field of study?",
@@ -68,14 +68,14 @@ QUESTIONS = {
     ],
 }
 
-# Libelles courts des 5 axes, utilises pour formater le profil envoye a OpenAI.
+# Libellés courts des 5 axes, utilisés pour formater le profil envoyé à OpenAI.
 QUESTION_LABELS = {
     "fr": [
-        "Niveau d'etudes et domaine de formation",
-        "Experiences professionnelles principales",
-        "Competences et centres d'interet",
+        "Niveau d'études et domaine de formation",
+        "Expériences professionnelles principales",
+        "Compétences et centres d'intérêt",
         "Contraintes",
-        "A eviter absolument",
+        "À éviter absolument",
     ],
     "en": [
         "Education level and field of study",
@@ -93,11 +93,11 @@ QUESTION_LABELS = {
     ],
 }
 
-# Message renvoye si l'appel a OpenAI echoue.
+# Message renvoyé si l'appel à OpenAI échoue.
 ERROR_MESSAGES = {
     "fr": (
-        "Desole, une erreur est survenue lors de la generation de votre "
-        "recommandation. Merci de reessayer dans un instant en tapant "
+        "Désolé, une erreur est survenue lors de la génération de votre "
+        "recommandation. Merci de réessayer dans un instant en tapant "
         "« recommencer »."
     ),
     "en": (
@@ -110,7 +110,7 @@ ERROR_MESSAGES = {
     ),
 }
 
-# Phrase de cloture ajoutee apres la recommandation.
+# Phrase de clôture ajoutée après la recommandation.
 CLOSING_NOTES = {
     "fr": "Pour relancer une nouvelle analyse, tapez « recommencer ».",
     "en": "To run a new analysis, type \"restart\".",
@@ -119,50 +119,50 @@ CLOSING_NOTES = {
 
 
 def get_system_prompt(lang: str) -> str:
-    """Retourne le prompt systeme (persona du conseiller) pour la langue donnee."""
+    """Retourne le prompt système (persona du conseiller) pour la langue donnée."""
     language_name = LANGUAGE_NAMES.get(lang, LANGUAGE_NAMES["fr"])
     return (
         "Tu es un conseiller d'orientation professionnelle bienveillant, "
-        "concret et a jour sur le marche de l'emploi. "
-        "Tu aides la personne a y voir clair sur son avenir professionnel "
+        "concret et à jour sur le marché de l'emploi. "
+        "Tu aides la personne à y voir clair sur son avenir professionnel "
         "ou une reconversion. "
-        "Tes conseils sont realistes, actionnables et adaptes au profil decrit. "
-        f"Tu reponds exclusivement en {language_name}, sur un ton chaleureux et "
+        "Tes conseils sont réalistes, actionnables et adaptés au profil décrit. "
+        f"Tu réponds exclusivement en {language_name}, sur un ton chaleureux et "
         "professionnel, sans utiliser d'emojis."
     )
 
 
 def build_recommendation_prompt(answers: list[str], lang: str) -> str:
     """
-    Construit le message utilisateur envoye a OpenAI a partir des 5 reponses.
+    Construit le message utilisateur envoyé à OpenAI à partir des 5 réponses.
 
-    On reconstitue un profil structure (libelle : reponse) puis on demande
-    une recommandation au format impose.
+    On reconstitue un profil structuré (libellé : réponse) puis on demande
+    une recommandation au format imposé.
     """
     labels = QUESTION_LABELS.get(lang, QUESTION_LABELS["fr"])
 
-    # Profil structure : chaque axe associe a la reponse de l'utilisateur.
+    # Profil structuré : chaque axe associé à la réponse de l'utilisateur.
     profile_lines = []
     for label, answer in zip(labels, answers):
         profile_lines.append(f"- {label} : {answer}")
     profile = "\n".join(profile_lines)
 
-    # Consignes de format, declinees par langue.
+    # Consignes de format, déclinées par langue.
     instructions = {
         "fr": (
             "Voici le profil de la personne :\n"
             f"{profile}\n\n"
-            "Redige une recommandation d'orientation sur mesure, structuree "
+            "Rédige une recommandation d'orientation sur mesure, structurée "
             "exactement ainsi :\n\n"
-            "1. TROIS PISTES METIER : pour chacune, le nom du metier puis une "
+            "1. TROIS PISTES MÉTIER : pour chacune, le nom du métier puis une "
             "justification courte expliquant en quoi elle correspond au profil "
-            "(competences, contraintes, ce qui est a eviter).\n"
+            "(compétences, contraintes, ce qui est à éviter).\n"
             "2. RESSOURCES POUR SE FORMER : formations, certifications ou "
-            "plateformes concretes adaptees aux pistes proposees.\n"
-            "3. PREMIER PAS CONCRET : une seule action simple a realiser cette "
+            "plateformes concrètes adaptées aux pistes proposées.\n"
+            "3. PREMIER PAS CONCRET : une seule action simple à réaliser cette "
             "semaine pour avancer.\n\n"
-            "Sois concret et concis (adapte a une lecture sur WhatsApp). "
-            "Evite le jargon et les emojis."
+            "Sois concret et concis (adapté à une lecture sur WhatsApp). "
+            "Évite le jargon et les emojis."
         ),
         "en": (
             "Here is the person's profile:\n"

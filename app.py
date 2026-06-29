@@ -4,18 +4,18 @@ app.py
 Bot WhatsApp d'orientation professionnelle.
 
 Architecture :
-    - Flask expose un webhook que Twilio appelle a chaque message recu.
-    - L'etat de chaque conversation est conserve en memoire (dictionnaire
-      Python, pas de base de donnees) : voir SESSIONS.
-    - La langue (fr / en / ar) est detectee automatiquement au premier message.
-    - Apres 5 reponses, OpenAI (gpt-4o-mini) genere une recommandation
+    - Flask expose un webhook que Twilio appelle à chaque message reçu.
+    - L'état de chaque conversation est conservé en mémoire (dictionnaire
+      Python, pas de base de données) : voir SESSIONS.
+    - La langue (fr / en / ar) est détectée automatiquement au premier message.
+    - Après 5 réponses, OpenAI (gpt-4o-mini) génère une recommandation
       d'orientation sur mesure.
 
 Flux d'une conversation :
     1. L'utilisateur envoie un message  -> accueil + question 1.
-    2. Chaque reponse declenche la question suivante (questions 2 a 5).
-    3. La 5e reponse declenche la generation de la recommandation, puis la
-       session est reinitialisee.
+    2. Chaque réponse déclenche la question suivante (questions 2 à 5).
+    3. La 5e réponse déclenche la génération de la recommandation, puis la
+       session est réinitialisée.
 
 Lancement local :
     python app.py
@@ -33,23 +33,24 @@ from twilio.twiml.messaging_response import MessagingResponse
 
 import prompts
 
-# Charge les variables d'environnement depuis le fichier .env (si present).
+# Charge les variables d'environnement depuis le fichier .env (si présent).
 load_dotenv()
 
 # --------------------------------------------------------------------------- #
 # Configuration
 # --------------------------------------------------------------------------- #
 
-# Modele OpenAI utilise pour generer les recommandations.
+# Modèle OpenAI utilisé pour générer les recommandations.
 OPENAI_MODEL = "gpt-4o-mini"
 
-# Limite de longueur d'un message WhatsApp (Twilio coupe au-dela de ~1600).
-# On garde une marge pour eviter toute troncature.
+# Limite de longueur d'un message WhatsApp (Twilio coupe au-delà de ~1600).
+# On garde une marge pour éviter toute troncature.
 WHATSAPP_CHAR_LIMIT = 1500
 
-# Mots-cles qui (re)demarrent une conversation depuis le debut.
+# Mots-clés qui (re)démarrent une conversation depuis le début.
+# Volontairement sans accents : ils sont comparés à l'entrée mise en minuscules.
 RESET_KEYWORDS = {
-    # francais
+    # français
     "recommencer", "recommence", "reset", "menu", "annuler", "stop",
     # anglais
     "restart", "start", "begin", "again",
@@ -57,14 +58,15 @@ RESET_KEYWORDS = {
     "إعادة", "اعادة", "ابدأ", "البداية",
 }
 
-# Detection de l'arabe : presence de caracteres dans la plage Unicode arabe.
+# Détection de l'arabe : présence de caractères dans la plage Unicode arabe.
 ARABIC_PATTERN = re.compile(r"[؀-ۿ]")
 
-# Caracteres accentues typiques du francais (indice fort pour fr vs en).
+# Caractères accentués typiques du français (indice fort pour fr vs en).
 FRENCH_ACCENTS = re.compile(r"[àâäçéèêëîïôöùûüÿœ]", re.IGNORECASE)
 
-# Mots frequents servant a departager francais et anglais sur les messages
-# courts ou sans accent.
+# Mots fréquents servant à départager français et anglais sur les messages
+# courts ou sans accent. NB : volontairement écrits sans accents, car on les
+# compare à du texte saisi souvent sans accents.
 FRENCH_HINTS = {
     "bonjour", "salut", "oui", "non", "je", "tu", "vous", "merci", "formation",
     "etudes", "travail", "metier", "reconversion", "commencer", "demarrer",
@@ -86,33 +88,33 @@ app = Flask(__name__)
 # Client OpenAI : lit automatiquement OPENAI_API_KEY dans l'environnement.
 openai_client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-# Validateur de signature Twilio (securite) : actif uniquement si
-# TWILIO_AUTH_TOKEN est defini ET VALIDATE_TWILIO_SIGNATURE=true.
+# Validateur de signature Twilio (sécurité) : actif uniquement si
+# TWILIO_AUTH_TOKEN est défini ET VALIDATE_TWILIO_SIGNATURE=true.
 TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
 VALIDATE_SIGNATURE = os.getenv("VALIDATE_TWILIO_SIGNATURE", "false").lower() == "true"
 twilio_validator = RequestValidator(TWILIO_AUTH_TOKEN) if TWILIO_AUTH_TOKEN else None
 
 # --------------------------------------------------------------------------- #
-# Etat des conversations (en memoire)
+# État des conversations (en mémoire)
 # --------------------------------------------------------------------------- #
-# Cle   : numero WhatsApp de l'expediteur (ex. "whatsapp:+33612345678").
-# Valeur: {"lang": "fr", "answers": ["...", ...]}
+# Clé    : numéro WhatsApp de l'expéditeur (ex. "whatsapp:+33612345678").
+# Valeur : {"lang": "fr", "answers": ["...", ...]}
 SESSIONS: dict[str, dict] = {}
 
 
 # --------------------------------------------------------------------------- #
-# Detection de langue
+# Détection de langue
 # --------------------------------------------------------------------------- #
 
 def detect_language(text: str) -> str:
     """
-    Detecte la langue d'un message : "ar", "en" ou "fr".
+    Détecte la langue d'un message : "ar", "en" ou "fr".
 
     Heuristique volontairement simple et robuste sur les messages courts :
-        1. Presence de caracteres arabes  -> "ar".
-        2. Presence d'accents francais     -> "fr".
-        3. Comparaison de mots-cles fr/en  -> langue majoritaire.
-        4. Par defaut                      -> "fr" (public cible francophone).
+        1. Présence de caractères arabes   -> "ar".
+        2. Présence d'accents français     -> "fr".
+        3. Comparaison de mots-clés fr/en  -> langue majoritaire.
+        4. Par défaut                      -> "fr" (public cible francophone).
     """
     if ARABIC_PATTERN.search(text):
         return "ar"
@@ -129,20 +131,20 @@ def detect_language(text: str) -> str:
     if fr_score > en_score:
         return "fr"
 
-    # Egalite ou message neutre : on retombe sur le francais par defaut.
+    # Égalité ou message neutre : on retombe sur le français par défaut.
     return "fr"
 
 
 # --------------------------------------------------------------------------- #
-# Generation de la recommandation
+# Génération de la recommandation
 # --------------------------------------------------------------------------- #
 
 def generate_recommendation(answers: list[str], lang: str) -> str:
     """
     Appelle OpenAI pour produire la recommandation d'orientation.
 
-    En cas d'erreur (cle absente, reseau, quota...), renvoie un message
-    d'erreur localise plutot que de faire planter le webhook.
+    En cas d'erreur (clé absente, réseau, quota...), renvoie un message
+    d'erreur localisé plutôt que de faire planter le webhook.
     """
     try:
         completion = openai_client.chat.completions.create(
@@ -155,17 +157,17 @@ def generate_recommendation(answers: list[str], lang: str) -> str:
             max_tokens=900,
         )
         return completion.choices[0].message.content.strip()
-    except Exception:  # noqa: BLE001 - on journalise et on degrade proprement
-        app.logger.exception("Echec de l'appel OpenAI")
+    except Exception:  # noqa: BLE001 - on journalise et on dégrade proprement
+        app.logger.exception("Échec de l'appel OpenAI")
         return prompts.ERROR_MESSAGES.get(lang, prompts.ERROR_MESSAGES["fr"])
 
 
 def split_message(text: str, limit: int = WHATSAPP_CHAR_LIMIT) -> list[str]:
     """
-    Decoupe un texte long en plusieurs messages sous la limite WhatsApp.
+    Découpe un texte long en plusieurs messages sous la limite WhatsApp.
 
-    On coupe en priorite sur les sauts de paragraphe pour preserver la
-    lisibilite ; un paragraphe trop long est decoupe brutalement en dernier
+    On coupe en priorité sur les sauts de paragraphe pour préserver la
+    lisibilité ; un paragraphe trop long est découpé brutalement en dernier
     recours.
     """
     if len(text) <= limit:
@@ -184,7 +186,7 @@ def split_message(text: str, limit: int = WHATSAPP_CHAR_LIMIT) -> list[str]:
             chunks.append(current)
             current = ""
 
-        # Paragraphe seul trop long : decoupe en tranches de taille « limit ».
+        # Paragraphe seul trop long : découpe en tranches de taille « limit ».
         while len(paragraph) > limit:
             chunks.append(paragraph[:limit])
             paragraph = paragraph[limit:]
@@ -202,16 +204,16 @@ def split_message(text: str, limit: int = WHATSAPP_CHAR_LIMIT) -> list[str]:
 
 def handle_message(sender: str, body: str) -> list[str]:
     """
-    Traite un message entrant et renvoie la liste des messages a envoyer.
+    Traite un message entrant et renvoie la liste des messages à envoyer.
 
-    `sender` identifie la conversation (numero WhatsApp) ; `body` est le texte
-    recu. La fonction lit/ecrit l'etat dans SESSIONS.
+    `sender` identifie la conversation (numéro WhatsApp) ; `body` est le texte
+    reçu. La fonction lit/écrit l'état dans SESSIONS.
     """
     text = body.strip()
     session = SESSIONS.get(sender)
     is_reset_keyword = text.lower() in RESET_KEYWORDS
 
-    # (Re)demarrage : pas de session en cours OU mot-cle de redemarrage.
+    # (Re)démarrage : pas de session en cours OU mot-clé de redémarrage.
     if session is None or is_reset_keyword:
         lang = detect_language(text)
         SESSIONS[sender] = {"lang": lang, "answers": []}
@@ -219,17 +221,17 @@ def handle_message(sender: str, body: str) -> list[str]:
 
     lang = session["lang"]
 
-    # On enregistre la reponse a la question courante.
+    # On enregistre la réponse à la question courante.
     session["answers"].append(text)
     answered = len(session["answers"])
     total_questions = len(prompts.QUESTIONS[lang])
 
-    # Il reste des questions a poser.
+    # Il reste des questions à poser.
     if answered < total_questions:
         return [prompts.QUESTIONS[lang][answered]]
 
-    # Les 5 reponses sont collectees : on genere la recommandation,
-    # puis on reinitialise la session pour permettre un nouveau parcours.
+    # Les 5 réponses sont collectées : on génère la recommandation,
+    # puis on réinitialise la session pour permettre un nouveau parcours.
     recommendation = generate_recommendation(session["answers"], lang)
     SESSIONS.pop(sender, None)
 
@@ -244,19 +246,19 @@ def handle_message(sender: str, body: str) -> list[str]:
 
 @app.route("/", methods=["GET"])
 def health_check() -> Response:
-    """Endpoint simple pour verifier que le serveur (et ngrok) repond."""
-    return Response("Bot d'orientation professionnelle : operationnel.", mimetype="text/plain")
+    """Endpoint simple pour vérifier que le serveur (et ngrok) répond."""
+    return Response("Bot d'orientation professionnelle : opérationnel.", mimetype="text/plain")
 
 
 @app.route("/webhook", methods=["POST"])
 def webhook() -> Response:
     """
-    Webhook appele par Twilio a chaque message WhatsApp entrant.
+    Webhook appelé par Twilio à chaque message WhatsApp entrant.
 
-    Twilio envoie les donnees en `application/x-www-form-urlencoded`. On lit
-    l'expediteur (`From`) et le corps (`Body`), puis on repond en TwiML.
+    Twilio envoie les données en `application/x-www-form-urlencoded`. On lit
+    l'expéditeur (`From`) et le corps (`Body`), puis on répond en TwiML.
     """
-    # Verification optionnelle de la signature Twilio (anti-falsification).
+    # Vérification optionnelle de la signature Twilio (anti-falsification).
     if VALIDATE_SIGNATURE and twilio_validator is not None:
         signature = request.headers.get("X-Twilio-Signature", "")
         if not twilio_validator.validate(request.url, request.form, signature):
@@ -267,7 +269,7 @@ def webhook() -> Response:
 
     reply_messages = handle_message(sender, body)
 
-    # Construction de la reponse TwiML : un <Message> par element renvoye.
+    # Construction de la réponse TwiML : un <Message> par élément renvoyé.
     twiml = MessagingResponse()
     for message in reply_messages:
         twiml.message(message)
@@ -276,9 +278,9 @@ def webhook() -> Response:
 
 
 # --------------------------------------------------------------------------- #
-# Point d'entree
+# Point d'entrée
 # --------------------------------------------------------------------------- #
 
 if __name__ == "__main__":
-    # debug=True pour le developpement local ; a desactiver en production.
+    # debug=True pour le développement local ; à désactiver en production.
     app.run(host="0.0.0.0", port=5000, debug=True)
