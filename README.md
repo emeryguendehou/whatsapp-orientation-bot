@@ -8,7 +8,7 @@ ressources pour se former et un premier pas concret a realiser.
 
 ## Apercu
 
-![Demonstration de la conversation WhatsApp](assets/demo.svg)
+![Demonstration de la conversation WhatsApp](assets/demo.png)
 
 Exemple de parcours :
 
