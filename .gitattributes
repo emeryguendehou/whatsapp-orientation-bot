@@ -1,0 +1,7 @@
+# Normalise les fins de ligne : LF dans le depot, conversion automatique au checkout.
+* text=auto eol=lf
+
+# Fichiers binaires (pas de conversion).
+*.png binary
+*.jpg binary
+*.zip binary

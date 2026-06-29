@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="760" viewBox="0 0 420 760" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <!-- Fond general -->
+  <rect width="420" height="760" rx="28" fill="#0b141a"/>
+  <rect x="10" y="10" width="400" height="740" rx="22" fill="#0b141a" stroke="#1f2c34" stroke-width="1"/>
+
+  <!-- Papier peint de la zone de chat -->
+  <rect x="10" y="74" width="400" height="640" fill="#0b141a"/>
+
+  <!-- En-tete WhatsApp -->
+  <rect x="10" y="10" width="400" height="64" rx="22" fill="#1f2c34"/>
+  <rect x="10" y="40" width="400" height="34" fill="#1f2c34"/>
+  <circle cx="56" cy="42" r="20" fill="#2a3942"/>
+  <text x="56" y="48" font-size="18" fill="#8696a0" text-anchor="middle">OP</text>
+  <text x="88" y="38" font-size="16" font-weight="600" fill="#e9edef">Orientation Pro</text>
+  <text x="88" y="58" font-size="12" fill="#8696a0">en ligne</text>
+
+  <!-- Bulle bot : accueil -->
+  <g>
+    <rect x="24" y="92" width="300" height="74" rx="10" fill="#202c33"/>
+    <text x="38" y="114" font-size="12.5" fill="#e9edef">Bonjour. Je suis votre assistant</text>
+    <text x="38" y="132" font-size="12.5" fill="#e9edef">d'orientation professionnelle. Je vais</text>
+    <text x="38" y="150" font-size="12.5" fill="#e9edef">vous poser 5 questions...</text>
+  </g>
+
+  <!-- Bulle bot : question 1 -->
+  <g>
+    <rect x="24" y="174" width="320" height="36" rx="10" fill="#202c33"/>
+    <text x="38" y="196" font-size="12.5" fill="#e9edef">Question 1/5 : Quel est votre niveau...</text>
+  </g>
+
+  <!-- Bulle utilisateur : reponse 1 -->
+  <g>
+    <rect x="150" y="218" width="246" height="36" rx="10" fill="#005c4b"/>
+    <text x="382" y="240" font-size="12.5" fill="#e9edef" text-anchor="end">Master en marketing digital</text>
+  </g>
+
+  <!-- Bulle bot : question 3 (raccourci) -->
+  <g>
+    <rect x="24" y="262" width="330" height="36" rx="10" fill="#202c33"/>
+    <text x="38" y="284" font-size="12.5" fill="#e9edef">Question 3/5 : Qu'aimez-vous faire ?</text>
+  </g>
+
+  <!-- Bulle utilisateur : reponse 3 -->
+  <g>
+    <rect x="120" y="306" width="276" height="36" rx="10" fill="#005c4b"/>
+    <text x="382" y="328" font-size="12.5" fill="#e9edef" text-anchor="end">Analyser des donnees, ecrire</text>
+  </g>
+
+  <!-- Bulle bot : recommandation finale -->
+  <g>
+    <rect x="24" y="350" width="360" height="318" rx="10" fill="#202c33"/>
+    <text x="38" y="374" font-size="12.5" font-weight="700" fill="#a6e3c8">1. TROIS PISTES METIER</text>
+
+    <text x="38" y="396" font-size="12" font-weight="600" fill="#e9edef">- Data Analyst marketing</text>
+    <text x="38" y="412" font-size="11.5" fill="#cdd6da">  Allie vos donnees et votre formation</text>
+    <text x="38" y="427" font-size="11.5" fill="#cdd6da">  marketing.</text>
+
+    <text x="38" y="449" font-size="12" font-weight="600" fill="#e9edef">- Content strategist</text>
+    <text x="38" y="465" font-size="11.5" fill="#cdd6da">  Mise sur votre gout pour l'ecriture.</text>
+
+    <text x="38" y="487" font-size="12" font-weight="600" fill="#e9edef">- Growth analyst</text>
+    <text x="38" y="503" font-size="11.5" fill="#cdd6da">  Profil hybride data + marketing.</text>
+
+    <text x="38" y="529" font-size="12.5" font-weight="700" fill="#a6e3c8">2. RESSOURCES POUR SE FORMER</text>
+    <text x="38" y="551" font-size="11.5" fill="#cdd6da">  Google Data Analytics, SQL, Looker</text>
+    <text x="38" y="566" font-size="11.5" fill="#cdd6da">  Studio.</text>
+
+    <text x="38" y="592" font-size="12.5" font-weight="700" fill="#a6e3c8">3. PREMIER PAS CONCRET</text>
+    <text x="38" y="614" font-size="11.5" fill="#cdd6da">  Cette semaine : reproduire un</text>
+    <text x="38" y="629" font-size="11.5" fill="#cdd6da">  tableau de bord sur un jeu de</text>
+    <text x="38" y="644" font-size="11.5" fill="#cdd6da">  donnees public et le publier sur</text>
+    <text x="38" y="659" font-size="11.5" fill="#cdd6da">  LinkedIn.</text>
+  </g>
+
+  <!-- Barre de saisie -->
+  <rect x="24" y="688" width="300" height="36" rx="18" fill="#2a3942"/>
+  <text x="44" y="710" font-size="12.5" fill="#8696a0">Ecrire un message</text>
+  <!-- Bouton d'envoi : avion en papier oriente vers la droite (sens d'envoi) -->
+  <circle cx="362" cy="706" r="22" fill="#00a884"/>
+  <path d="M352 696 L375 706 L352 716 L352 709 L366 706 L352 703 Z" fill="#0b141a"/>
+</svg>

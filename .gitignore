@@ -1,0 +1,22 @@
+# Secrets / configuration locale
+.env
+
+# Environnements virtuels Python
+venv/
+.venv/
+env/
+
+# Caches Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Logs
+*.log
+
+# Fichiers d'IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
